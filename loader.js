@@ -15,13 +15,21 @@ const LOADER_BLIP_LENGTH = 0.06;
 const LOADER_ADJUST_TEXT = 'ADJUSTING GENIUS LOCI';
 const LOADER_ADJUST_LINGER = 800;
 const LOADER_HUE_RANGE = 360;
+// Backgrounds at least this light (0-255 luminance) get black loader text.
+const LOADER_LIGHT_BG = 140;
 const LOADER_ASTRO_LINES = [
-  'CHECKING STAR CHARTS',
+  'CALCULATING SYNASTRY',
   'CONSULTING THE EPHEMERIS',
-  'CASTING YOUR NATIVITY',
-  'ALIGNING THE PLANETS',
-  'READING THE HOUSES',
+  'CASTING PROXY NATIVITY',
+  'GEOMANTIC SELF CHECK',
+  'TEMPTING FATE',
+  'AUGURY SIMULATION',
   'HOUR',
+];
+const LOADER_AUGURY_BIRDS = [
+  'RAVEN', 'CHICKEN', 'CROW', 'EAGLE', 'VULTURE', 'OWL', 'WOODPECKER',
+  'HAWK', 'FALCON', 'OSPREY', 'HERON', 'CRANE', 'SWAN', 'DOVE',
+  'MAGPIE', 'IBIS', 'BUDGIE', 'WILD TURKEY',
 ];
 
 let loading = false;
@@ -102,11 +110,14 @@ function loaderDots() {
 
 function astroLine() {
   let line = LOADER_ASTRO_LINES[loaderRandomInt(LOADER_ASTRO_LINES.length)];
+  if (line.startsWith('AUGURY SIMULATION')) {
+    return `AUGURY SIMULATION: ${LOADER_AUGURY_BIRDS[loaderRandomInt(LOADER_AUGURY_BIRDS.length)]}`;
+  }
   if (line !== 'HOUR') return line;
   if (!planetaryHourRuler) return LOADER_ASTRO_LINES[0];
   let planet = (planetaryHourRuler === 'SUN' || planetaryHourRuler === 'MOON')
     ? `THE ${planetaryHourRuler}` : planetaryHourRuler;
-  return `NOTINg THE HOUR OF ${planet}`;
+  return `NOTING THE HOUR OF ${planet}`;
 }
 
 function finishLoader() {
@@ -206,6 +217,13 @@ function drawLoaderAdjusting() {
 }
 
 // Draw the typed-out lines.
+// Black text on light backgrounds, whitened complement otherwise.
+function loaderTextSheet(bg) {
+  let seen = shouldInvertColors ? invertColor(bg) : bg;
+  if (luminance(seen) >= LOADER_LIGHT_BG) return contrastSpritesheet(bg);
+  return complementWhiteSpritesheet(bg);
+}
+
 function drawLoader() {
   let elapsed = millis() - loaderStart;
   let w = globalVars.TILE_WIDTH, h = globalVars.TILE_HEIGHT;
@@ -240,7 +258,7 @@ function drawLoader() {
     loaderBlip();
   }
 
-  let sheet = complementWhiteSpritesheet(loaderBg);
+  let sheet = loaderTextSheet(loaderBg);
   let finalSheet = contrastSpritesheet(loaderBg);
   let y = Math.floor((CANVAS_ROWS - rows.length) / 2) * h;
   for (let row of rows) {

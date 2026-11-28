@@ -40,7 +40,7 @@ function drawPlanetaryHour() {
   }
   if (millis() >= planetaryHourShownUntil) return;
   let bg = loading ? loaderBg : isQuickening() ? quickening.baseColor : baseColor;
-  let sheet = complementWhiteSpritesheet(bg);
+  let sheet = loading ? loaderTextSheet(bg) : complementWhiteSpritesheet(bg);
   let w = globalVars.TILE_WIDTH, h = globalVars.TILE_HEIGHT;
   let length = planetaryHourDate.length + (planetaryHourRuler ? 2 : 0);
   let x = Math.floor((width - length * w) / 2);
