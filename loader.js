@@ -12,6 +12,8 @@ const LOADER_FINAL_HOLD = 1200;
 const LOADER_FINAL_LINE = 'A TALISMAN HAS BEEN DECIDED...';
 const LOADER_BLIP_VOLUME = 0.2;
 const LOADER_BLIP_LENGTH = 0.06;
+const LOADER_BLIP_ATTACK = 0.008;
+const LOADER_BLIP_GLIDE = 0.005;
 const LOADER_ADJUST_TEXT = 'ADJUSTING GENIUS LOCI';
 const LOADER_ADJUST_LINGER = 800;
 const LOADER_HUE_RANGE = 360;
@@ -138,29 +140,45 @@ function startLoaderSound() {
     loaderWave2 = new p5.Oscillator('sine');
   }
   for (let w of [loaderWave1, loaderWave2]) {
-    w.amp(0);
+    holdGain(w).setValueAtTime(0, getAudioContext().currentTime);
     w.start();
   }
 }
 
 function stopLoaderSound() {
   for (let w of [loaderWave1, loaderWave2]) {
-    w.amp(0, 0.05);
+    holdGain(w).setTargetAtTime(0, getAudioContext().currentTime, 0.015);
     w.stop(0.1);
   }
 }
 
-// One letter's blip sound.
+// Freeze an oscillator's gain where it is now, dropping scheduled ramps,
+// so the next envelope starts from the current level instead of jumping.
+function holdGain(w) {
+  let g = w.output.gain;
+  let now = getAudioContext().currentTime;
+  if (g.cancelAndHoldAtTime) {
+    g.cancelAndHoldAtTime(now);
+  } else {
+    let v = g.value;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(v, now);
+  }
+  return g;
+}
+
+// Smooth attack and decay curves; overlapping blips blend instead of clicking.
 function loaderBlip() {
-  loaderWave1.freq(random(50, 100));
-  loaderWave2.freq(random(10, 100));
+  let now = getAudioContext().currentTime;
+  loaderWave1.oscillator.frequency.setTargetAtTime(random(50, 100), now, LOADER_BLIP_GLIDE);
+  loaderWave2.oscillator.frequency.setTargetAtTime(random(30, 100), now, LOADER_BLIP_GLIDE);
   for (let w of [loaderWave1, loaderWave2]) {
-    w.amp(LOADER_BLIP_VOLUME, 0.003);
-    w.amp(0, LOADER_BLIP_LENGTH, 0.003);
+    let g = holdGain(w);
+    g.setTargetAtTime(LOADER_BLIP_VOLUME, now, LOADER_BLIP_ATTACK / 3);
+    g.setTargetAtTime(0, now + LOADER_BLIP_ATTACK, LOADER_BLIP_LENGTH / 4);
   }
 }
 
-// How many characters of line li are showing, elapsed ms after loaderStart.
 function loaderShown(li, elapsed) {
   let times = loaderTimes[li];
   let n = 0;
