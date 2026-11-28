@@ -539,7 +539,7 @@ function keyPressed(event) {
   }
   if (key === 'q' || key === 'Q') {
     stopAttractMode();
-    initializeSketch(randomQuickeningSeed(), true);
+    initializeSketch(randomQuickeningSeed());
     return false;
   }
   if (keyCode === LEFT_ARROW || keyCode === RIGHT_ARROW) {

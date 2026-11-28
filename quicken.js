@@ -27,7 +27,7 @@ function idleQuickenChance() {
   let r = crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
   if (r >= IDLE_QUICKEN_CHANCE) return;
   console.log('Idle: showing a quickening figure');
-  initializeSketch(randomQuickeningSeed(), true);
+  initializeSketch(randomQuickeningSeed());
 }
 
 function quickenRng(seed) {
